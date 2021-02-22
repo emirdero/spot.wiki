@@ -1,6 +1,7 @@
 Welcome to the spot wiki!
 
 #### Table of Contents  
+
 [Request](#request) 
 
 [Response](#response) 
@@ -38,7 +39,7 @@ It has:
 
 ## Route
 
-Routes in Spot are defined using the app.route() or app.route_file() functions which take in a path and a function. The function takes inn a request and a premade response. The function then modifies the response and returns it. When the response is returned it is written to the client.  
+Routes in Spot are defined using the app.route() or app.route_file() functions which take in a path and a function. The function takes inn a request and a premade response. The function then modifies the response and returns it. When the response is returned it is written to the client. Routes are agnostic towards trailing forwardslashes ('/' at the end of the path string), you can write both /user/ and /user in both the declartion of the route and the http request and it will route to the same endpoint.
 
 <a name="middleware"/>
 
@@ -50,4 +51,4 @@ Middleware is run if its route contains the resource requested (for example /use
 
 ## Public folder/Static files
 
-Public folders can be used to serve static files to the client such as html files and images. These can be added to your server easily by creating a public folder with the app.public() method.
+Public folders can be used to serve static files to the client such as html files and images. These can be added to your server easily by creating a public folder with the app.public() method. The public method takes inn the name or path to your desired public folder (for example "public" or "public/new_folder"). All files in this folder are added as routes to your app, they are also subject to middleware if their path matches up with one of your middleware paths (for example middleware for /images would run for the /images/rust.png resource). You may only have one public folder at this moment, if you want multiple feel free to post an issue.
