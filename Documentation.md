@@ -70,7 +70,7 @@ fn main() {
     // Use a directory called public in the project root to serve static files
     app.public("public");
 
-    // Middle ware for all requests starting with /post/ 
+    // Middleware for all requests starting with /post/ 
     app.middle(
         "/post/",
         |req: Request, mut res: Response| -> (Request, Response, bool) {
