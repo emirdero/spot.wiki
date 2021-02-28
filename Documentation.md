@@ -12,6 +12,8 @@ Welcome to the spot wiki!
 
 [Public folder/Static files](#public) 
 
+[Example code](#example) 
+
 <a name="request"/>
 
 ## Request
@@ -52,3 +54,86 @@ Middleware is run if its route contains the resource requested (for example /use
 ## Public folder/Static files
 
 Public folders can be used to serve static files to the client such as html files and images. These can be added to your server easily by creating a public folder with the app.public() method. The public method takes inn the name or path to your desired public folder (for example "public" or "public/new_folder"). All files in this folder are added as routes to your app, they are also subject to middleware if their path matches up with one of your middleware paths (for example middleware for /images would run for the /images/rust.png resource). You may only have one public folder at this moment, if you want multiple feel free to post an issue.
+
+<a name="example"/>
+
+## Example Code
+
+```rust
+extern crate spot;
+use spot::request::Request;
+use spot::response::Response;
+
+fn main() {
+    // Create a spot app with 2 worker threads
+    let mut app = spot::Spot::new(2);
+    // Use a directory called public in the project root to serve static files
+    app.public("public");
+
+    app.middle(
+        "/post/",
+        |req: Request, mut res: Response| -> (Request, Response, bool) {
+            if req.method == "POST" {
+                if req.body.len() > 0 {
+                    return (req, res, true);
+                }
+                res.status(400);
+            }
+            return (req, res, false);
+        },
+    );
+
+    // Redirect
+    app.route("/", |req: Request, mut res: Response| -> Response {
+        if req.method == "GET" {
+            res.status(301);
+            res.header("Location", "/index.html");
+        }
+        return res;
+    });
+
+    // GET with params
+    app.route("/user/", |req: Request, mut res: Response| -> Response {
+        let param_keys = ["name", "age"];
+        if req.method == "GET" {
+            for key in param_keys.iter() {
+                if !req.params.contains_key(&key[..]) {
+                    res.status(400);
+                    res.body(format!("Missing parameter: {}", key));
+                    return res;
+                }
+            }
+            res.status(200);
+            res.body(format!(
+                "<h1>Hello {}, age {}!</h1>",
+                req.params.get("name").unwrap(),
+                req.params.get("age").unwrap(),
+            ));
+            return res;
+        } else {
+            // Default response is 404
+            return res;
+        };
+    });
+
+    // Add a POST endpoint to /post
+    app.route("/post/", |req: Request, mut res: Response| -> Response {
+        // Spot does not have JSON serilization built inn,
+        // if you want to parse JSON consider combining spot with serde_json (https://crates.io/crates/serde_json)
+        println!("{}", req.body);
+        if req.method == "POST" {
+            res.status(200);
+            res.body("{\"message\": \"Hello World!\"}");
+            // HTTP headers can be added like this
+            res.header("content-type", "application/json");
+            return res;
+        } else {
+            return res;
+        };
+    });
+
+    // Bind the spot app to port 3000 on the local IP adress
+    let err = app.bind("127.0.0.1:3000");
+    println!("{}", err);
+}
+```
